@@ -15,11 +15,6 @@
       shift: false,
       meta: false,
     }),
-    passMode: Object.freeze({
-      defaultHosts: Object.freeze([
-        "mail.google.com",
-      ]),
-    }),
     indicator: Object.freeze({
       passModeVibisibility: "hide-filterlist-only", // 'show-always' | 'hide-always' | 'hide-filterlist-only'
       position: "top-right", // top-left|top-center|top-right|center-left|center-right|bottom-left|bottom-center|bottom-right

@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   // Website opt-out: checked once at document_idle, before UI or listeners exist.
   const siteDisablesNavbro = Array.from(
     document.head?.querySelectorAll('meta[name="navbro-disable"]') || [],
@@ -39,7 +39,6 @@
   const KEY_CONFIG = window.NAVBRO_KEY_CONFIG || {
     modeToggle: { key: "Insert", ctrl: true, alt: false, shift: false, meta: false },
     passOnceToggle: { key: "v", ctrl: true, alt: false, shift: false, meta: false },
-    passMode: { defaultHosts: ["mail.google.com"] },
     indicator: {
       passModeVibisibility: "hide-filterlist-only",
       position: "top-right",
@@ -116,14 +115,21 @@
     return normalizedHost === normalizedRule;
   };
 
-  const shouldStartInPassMode = () => {
-    const host = window.location?.hostname || "";
-    const rules = KEY_CONFIG.passMode?.defaultHosts;
-    if (!Array.isArray(rules) || !host) return false;
-    return rules.some((rule) => hostRuleMatches(host, rule));
-  };
+  // Read once before installing keyboard handlers; changes apply on page reload.
+  let passModeDefaultHosts = ["mail.google.com"];
+  try {
+    const storage = WEBEXT_RUNTIME?.storage?.local;
+    if (storage?.get) {
+      const data = await storage.get({ passModeDefaultHosts });
+      if (Array.isArray(data.passModeDefaultHosts)) {
+        passModeDefaultHosts = data.passModeDefaultHosts;
+      }
+    }
+  } catch {
+    // Keep the initial defaults when extension storage is unavailable.
+  }
 
-  if (shouldStartInPassMode()) {
+  if (passModeDefaultHosts.some((rule) => hostRuleMatches(window.location.hostname, rule))) {
     STATE.mode = "pass";
     STATE.passModeSource = "filterlist";
     STATE.debugEntries.unshift(`init -> mode_pass (${window.location.hostname})`);

@@ -4,6 +4,7 @@
 
   const DEFAULTS = Object.freeze({
     newtabText: "=^_^=",
+    passModeDefaultHosts: ["mail.google.com"],
     indicatorPassModeVibisibility: "hide-filterlist-only",
     indicatorPosition: "top-right",
   });
@@ -23,6 +24,7 @@
   const MAX_LEN = 120;
 
   const newtabTextEl = document.getElementById("newtabText");
+  const passModeDefaultHostsEl = document.getElementById("passModeDefaultHosts");
   const passModeVibisibilityEl = document.getElementById("passModeVibisibility");
   const indicatorPositionEl = document.getElementById("indicatorPosition");
   const saveBtn = document.getElementById("saveBtn");
@@ -41,6 +43,17 @@
     return VALID_PASS_MODE_VIBISIBILITY.has(value) ? value : DEFAULTS.indicatorPassModeVibisibility;
   };
 
+  const normalizeHosts = (value) => [...new Set(
+    value.split(/\r?\n/).map((host) => host.trim().toLowerCase().replace(/\.+$/, "")).filter(Boolean),
+  )];
+
+  const isValidHostRule = (rule) => {
+    const host = rule.startsWith("*.") ? rule.slice(2) : rule;
+    return host.length <= 253 && host.split(".").every((label) => (
+      /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)
+    ));
+  };
+
   const normalizePosition = (value) => {
     return VALID_POSITIONS.has(value) ? value : DEFAULTS.indicatorPosition;
   };
@@ -52,12 +65,14 @@
 
   const getDraft = () => ({
     newtabText: normalizeNewtabText(newtabTextEl.value),
+    passModeDefaultHosts: normalizeHosts(passModeDefaultHostsEl.value),
     indicatorPassModeVibisibility: normalizePassModeVibisibility(passModeVibisibilityEl.value),
     indicatorPosition: normalizePosition(indicatorPositionEl.value),
   });
 
   const applyToForm = (value) => {
     newtabTextEl.value = value.newtabText;
+    passModeDefaultHostsEl.value = value.passModeDefaultHosts.join("\n");
     passModeVibisibilityEl.value = value.indicatorPassModeVibisibility;
     indicatorPositionEl.value = value.indicatorPosition;
   };
@@ -75,6 +90,9 @@
       const data = await storage.get({ ...DEFAULTS });
       saved = {
         newtabText: normalizeNewtabText(data.newtabText),
+        passModeDefaultHosts: Array.isArray(data.passModeDefaultHosts)
+          ? data.passModeDefaultHosts.filter((host) => typeof host === "string")
+          : DEFAULTS.passModeDefaultHosts,
         indicatorPassModeVibisibility: normalizePassModeVibisibility(data.indicatorPassModeVibisibility),
         indicatorPosition: normalizePosition(data.indicatorPosition),
       };
@@ -94,6 +112,11 @@
     }
 
     const draft = getDraft();
+    const invalidHost = draft.passModeDefaultHosts.find((host) => !isValidHostRule(host));
+    if (invalidHost !== undefined) {
+      setStatus(`Invalid hostname: ${invalidHost}. Use a hostname or *.example.com.`);
+      return;
+    }
     try {
       await storage.set(draft);
       saved = { ...draft };
@@ -130,6 +153,7 @@
     setStatus("");
   });
 
+  passModeDefaultHostsEl.addEventListener("input", () => setStatus(""));
   passModeVibisibilityEl.addEventListener("change", () => setStatus(""));
   indicatorPositionEl.addEventListener("change", () => setStatus(""));
 

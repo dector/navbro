@@ -13,6 +13,7 @@
       .setting-title { margin: 0 0 8px; color: #c2c7cc; font-size: 14px; }
       .hint { color: #9aa1a8; font-size: 12px; margin-top: 6px; }
       input[type="text"], select { width: 100%; height: 40px; border: 1px solid #3a3f44; border-radius: 10px; background: #191b1d; color: #f3f5f7; padding: 0 12px; font-size: 14px; box-sizing: border-box; }
+      textarea { width: 100%; min-height: 120px; box-sizing: border-box; resize: vertical; border: 1px solid #3a3f44; border-radius: 10px; background: #191b1d; color: #f3f5f7; padding: 10px 12px; font-size: 14px; }
       .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
       .actions { display: flex; gap: 10px; align-items: center; }
       button { border: 1px solid #4a5057; border-radius: 10px; background: #25292d; color: #f3f5f7; padding: 9px 13px; font-size: 14px; cursor: pointer; }
@@ -29,6 +30,12 @@
         <p class="setting-title">Text shown on new tab page</p>
         <input id="newtabText" type="text" maxlength="120" autocomplete="off" placeholder="=^_^=" />
         <div class="hint">If empty: <strong>=^_^=</strong></div>
+      </section>
+
+      <section class="setting-item">
+        <label class="setting-title" for="passModeDefaultHosts">Websites that start in pass mode</label>
+        <textarea id="passModeDefaultHosts" spellcheck="false" placeholder="mail.google.com"></textarea>
+        <div class="hint">One hostname per line, e.g. mail.google.com or *.example.com (includes subdomains and the base domain). No https:// or paths. Leave empty to disable. Changes apply after page reload.</div>
       </section>
 
       <section class="setting-item">
